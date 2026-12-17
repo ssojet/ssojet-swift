@@ -1,0 +1,11 @@
+.DS_Store
+/.build
+/.swiftpm
+/Packages
+xcuserdata/
+DerivedData/
+*.xcodeproj
+!Examples/**/*.xcodeproj
+.netrc
+/coverage
+/Package.resolved
