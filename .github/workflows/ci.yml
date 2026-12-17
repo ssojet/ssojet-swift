@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (protocol logic, Swift ${{ matrix.swift }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        swift: ["5.9", "6.4"]
+    container: swift:${{ matrix.swift }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift build
+      - run: swift test --enable-code-coverage
+      - name: Lint
+        if: matrix.swift == '6.4'
+        run: swift format lint --strict --recursive Package.swift Package@swift-6.0.swift Sources Tests Examples
+
+  apple:
+    name: Apple (${{ matrix.destination }})
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        destination: ["platform=macOS", "generic/platform=iOS Simulator"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+        with:
+          xcode-version: latest-stable
+      - name: Build
+        run: xcodebuild build -scheme SSOJet -destination '${{ matrix.destination }}' -skipPackagePluginValidation
+      - name: Test (macOS)
+        if: matrix.destination == 'platform=macOS'
+        run: swift test
+
+  podspec:
+    name: CocoaPods lint
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: pod lib lint SSOJet.podspec --allow-warnings
