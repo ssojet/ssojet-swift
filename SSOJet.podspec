@@ -11,7 +11,7 @@ Pod::Spec.new do |s|
   s.homepage         = 'https://github.com/ssojet/ssojet-swift'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }
   s.author           = { 'SSOJet' => 'https://ssojet.com' }
-  s.source           = { :git => 'https://github.com/ssojet/ssojet-swift.git', :tag => s.version.to_s }
+  s.source           = { :git => 'https://github.com/ssojet/ssojet-swift.git', :tag => "v#{s.version}" }
 
   s.ios.deployment_target = '15.0'
   s.osx.deployment_target = '12.0'
